@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="uz" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HDD vs SSD vs NVMe — Xotira Urushi | CodingOrchestra</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            orbitron: ['Orbitron', 'sans-serif'],
+            grotesk: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          animation: {
+            'spin-slow': 'spin 8s linear infinite',
+            'pulse-glow': 'pulseGlow 2s ease-in-out infinite',
+            'float': 'float 4s ease-in-out infinite',
+            'slide-up': 'slideUp 0.7s ease-out forwards',
+            'flicker': 'flicker 0.15s infinite',
+            'scan': 'scan 3s linear infinite',
+            'glitch': 'glitch 2s infinite',
+          },
+          keyframes: {
+            pulseGlow: {
+              '0%, 100%': { boxShadow: '0 0 20px currentColor' },
+              '50%': { boxShadow: '0 0 60px currentColor, 0 0 100px currentColor' },
+            },
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-16px)' },
+            },
+            slideUp: {
+              from: { opacity: '0', transform: 'translateY(40px)' },
+              to: { opacity: '1', transform: 'translateY(0)' },
+            },
+            scan: {
+              '0%': { top: '0%' },
+              '100%': { top: '100%' },
+            },
+            glitch: {
+              '0%, 90%, 100%': { transform: 'translate(0)' },
+              '92%': { transform: 'translate(-3px, 2px)' },
+              '94%': { transform: 'translate(3px, -2px)' },
+              '96%': { transform: 'translate(-2px, 3px)' },
+              '98%': { transform: 'translate(2px, -1px)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Space Grotesk', sans-serif; }
+
+    /* Noise texture overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .dark body::before { opacity: 0.07; }
+
+    /* HDD Disk Animation */
+    .disk-ring {
+      animation: spin 6s linear infinite;
+      transform-origin: center;
+    }
+    .disk-ring-2 {
+      animation: spin 10s linear infinite reverse;
+      transform-origin: center;
+    }
+
+    /* Progress bar glow */
+    .bar-hdd { background: linear-gradient(90deg, #ef4444, #f97316); }
+    .bar-ssd { background: linear-gradient(90deg, #3b82f6, #06b6d4); }
+    .bar-nvme { background: linear-gradient(90deg, #8b5cf6, #ec4899); }
+
+    /* Scanline effect */
+    .scanline {
+      position: relative;
+      overflow: hidden;
+    }
+    .scanline::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(transparent, rgba(99,255,200,0.3), transparent);
+      animation: scan 3s linear infinite;
+      pointer-events: none;
+    }
+
+    /* Card hover glow */
+    .card-hdd:hover { box-shadow: 0 0 40px rgba(239,68,68,0.4); }
+    .card-ssd:hover { box-shadow: 0 0 40px rgba(59,130,246,0.4); }
+    .card-nvme:hover { box-shadow: 0 0 40px rgba(139,92,246,0.4); }
+
+    /* Glitch text */
+    .glitch-text { animation: glitch 3s infinite; }
+
+    /* Speed bar animation */
+    .speed-bar {
+      width: 0%;
+      transition: width 2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .speed-bar.animated { width: var(--target-width); }
+
+    /* Particle bg */
+    .particle {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    /* Terminal blink */
+    .blink { animation: blink 1s step-end infinite; }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+    /* Gradient text */
+    .grad-red { background: linear-gradient(135deg, #ef4444, #f97316); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .grad-blue { background: linear-gradient(135deg, #3b82f6, #06b6d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .grad-purple { background: linear-gradient(135deg, #8b5cf6, #ec4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .grad-gold { background: linear-gradient(135deg, #f59e0b, #fde68a, #f59e0b); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+    /* Counter animation */
+    @keyframes countUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .timeline-line {
+      position: absolute;
+      left: 50%;
+      top: 0; bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, #ef4444, #3b82f6, #8b5cf6);
+      transform: translateX(-50%);
+    }
+
+    /* Fire animation */
+    @keyframes fire {
+      0%, 100% { transform: scaleY(1) rotate(-1deg); filter: hue-rotate(0deg); }
+      25% { transform: scaleY(1.1) rotate(1deg); filter: hue-rotate(10deg); }
+      50% { transform: scaleY(0.95) rotate(-2deg); filter: hue-rotate(-5deg); }
+      75% { transform: scaleY(1.05) rotate(2deg); filter: hue-rotate(5deg); }
+    }
+    .fire-emoji { display: inline-block; animation: fire 0.5s ease-in-out infinite; }
+
+    /* Toggle switch */
+    .toggle-track {
+      transition: background 0.3s;
+    }
+    .toggle-thumb {
+      transition: transform 0.3s;
+    }
+
+    /* Reveal animation on scroll */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Dark mode backgrounds */
+    .dark .bg-main { background: #050811; }
+    .bg-main { background: #f0f4ff; }
+
+    /* HDD spinning disk visual */
+    @keyframes diskSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .disk-spin { animation: diskSpin 2s linear infinite; }
+    .disk-spin-slow { animation: diskSpin 8s linear infinite; }
+
+    /* Neon border */
+    .neon-red { border-color: #ef4444; box-shadow: 0 0 10px rgba(239,68,68,0.5), inset 0 0 10px rgba(239,68,68,0.1); }
+    .neon-blue { border-color: #3b82f6; box-shadow: 0 0 10px rgba(59,130,246,0.5), inset 0 0 10px rgba(59,130,246,0.1); }
+    .neon-purple { border-color: #8b5cf6; box-shadow: 0 0 10px rgba(139,92,246,0.5), inset 0 0 10px rgba(139,92,246,0.1); }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #8b5cf6; border-radius: 3px; }
+
+    /* Comparison table hover */
+    tr:hover td { background: rgba(139,92,246,0.08); transition: background 0.3s; }
+  </style>
+</head>
+<body class="bg-main dark:bg-gray-950 text-gray-900 dark:text-gray-100 transition-colors duration-500 overflow-x-hidden">
+
+  <!-- ========== NAVBAR ========== -->
+  <nav class="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl bg-white/80 dark:bg-gray-950/80 border-b border-gray-200 dark:border-gray-800 transition-colors duration-500">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="font-orbitron font-black text-lg grad-purple">CODING</span>
+        <span class="font-orbitron font-black text-lg text-gray-800 dark:text-white">ORCHESTRA</span>
+        <span class="text-xs bg-purple-600 text-white px-2 py-0.5 rounded-full font-mono ml-1">TECH</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="https://t.me/codingorchestra" target="_blank" class="hidden sm:flex items-center gap-1.5 text-sm text-blue-500 hover:text-blue-400 transition-colors font-mono">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12l-6.869 4.326-2.96-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.829.941z"/></svg>
+          @codingorchestra
+        </a>
+        <!-- Day/Night Toggle -->
+        <button id="themeToggle" onclick="toggleTheme()" class="relative w-14 h-7 rounded-full toggle-track bg-gray-200 dark:bg-purple-600 border border-gray-300 dark:border-purple-500 flex items-center px-1 cursor-pointer transition-all duration-300" title="Kun/Tun rejimi">
+          <span class="toggle-thumb absolute left-1 dark:left-7 w-5 h-5 bg-white rounded-full shadow-md flex items-center justify-center text-xs transition-all duration-300">
+            <span class="sun-icon">☀️</span>
+            <span class="moon-icon hidden">🌙</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ========== HERO ========== -->
+  <section class="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
+    <!-- Animated background grid -->
+    <div class="absolute inset-0 opacity-20 dark:opacity-30" style="background-image: linear-gradient(rgba(139,92,246,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(139,92,246,0.3) 1px, transparent 1px); background-size: 60px 60px;"></div>
+
+    <!-- Floating particles -->
+    <div id="particles" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+    <!-- Glowing orbs -->
+    <div class="absolute top-20 left-10 w-72 h-72 bg-red-500 rounded-full blur-[120px] opacity-10 dark:opacity-20 animate-pulse"></div>
+    <div class="absolute bottom-20 right-10 w-96 h-96 bg-purple-600 rounded-full blur-[140px] opacity-10 dark:opacity-20 animate-pulse" style="animation-delay:1s"></div>
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-blue-500 rounded-full blur-[200px] opacity-5 dark:opacity-10"></div>
+
+    <div class="relative z-10 text-center px-4 max-w-5xl mx-auto">
+      <!-- Alert badge -->
+      <div class="inline-flex items-center gap-2 bg-red-500/10 dark:bg-red-500/20 border border-red-500/30 rounded-full px-5 py-2 mb-8 animate-pulse">
+        <span class="w-2 h-2 bg-red-500 rounded-full animate-ping"></span>
+        <span class="font-mono text-sm text-red-500 dark:text-red-400 font-bold tracking-widest">⚠ XOTIRA URUSHI BOSHLANDI ⚠</span>
+      </div>
+
+      <!-- Main title -->
+      <h1 class="font-orbitron font-black text-5xl sm:text-7xl lg:text-8xl mb-4 leading-none glitch-text">
+        <span class="grad-red">HDD</span>
+        <span class="text-gray-400 dark:text-gray-600 mx-2">vs</span>
+        <span class="grad-blue">SSD</span>
+        <span class="text-gray-400 dark:text-gray-600 mx-2">vs</span>
+        <span class="grad-purple">NVMe</span>
+      </h1>
+
+      <p class="font-orbitron text-xl sm:text-2xl text-gray-500 dark:text-gray-400 mb-6 tracking-widest">
+        KIM YUTADI? KIM YIQILADI?
+      </p>
+
+      <div class="max-w-3xl mx-auto bg-gray-900/80 dark:bg-black/60 border border-gray-700 rounded-2xl p-6 mb-10 scanline text-left font-mono">
+        <div class="flex items-center gap-2 mb-4">
+          <span class="w-3 h-3 bg-red-500 rounded-full"></span>
+          <span class="w-3 h-3 bg-yellow-500 rounded-full"></span>
+          <span class="w-3 h-3 bg-green-500 rounded-full"></span>
+          <span class="text-gray-500 text-xs ml-3">terminal — bash</span>
+        </div>
+        <p class="text-green-400 text-sm sm:text-base">$ <span class="text-white">storage_benchmark</span> --run --compare all</p>
+        <p class="text-gray-500 text-sm mt-1">Initializing benchmark...</p>
+        <p class="text-yellow-400 text-sm mt-1">⚡ HDD: <span class="text-red-400">120 MB/s</span> | SSD: <span class="text-blue-400">550 MB/s</span> | NVMe: <span class="text-purple-400">7000 MB/s</span></p>
+        <p class="text-green-400 text-sm mt-1">✓ Winner detected: <span class="text-purple-300 font-bold">M.2 NVMe SSD</span></p>
+        <p class="text-gray-400 text-sm mt-1 flex items-center gap-1">→ Natijalar yuklanmoqda<span class="blink">_</span></p>
+      </div>
+
+      <!-- CTA scroll -->
+      <div class="flex flex-col items-center gap-3">
+        <span class="text-gray-500 dark:text-gray-400 text-sm font-mono">Haqiqatni bilish uchun pastga suring</span>
+        <div class="flex flex-col items-center gap-1 animate-bounce">
+          <div class="w-6 h-10 border-2 border-gray-400 dark:border-gray-600 rounded-full flex items-start justify-center pt-2">
+            <div class="w-1.5 h-3 bg-purple-500 rounded-full animate-bounce"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== SHOCKING FACT ========== -->
+  <section class="py-20 px-4 relative overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-r from-red-600/5 via-transparent to-red-600/5"></div>
+    <div class="max-w-5xl mx-auto reveal">
+      <div class="bg-gradient-to-br from-red-950/40 to-orange-950/30 dark:from-red-950/60 dark:to-orange-950/50 border-2 neon-red rounded-3xl p-8 sm:p-12 text-center relative overflow-hidden">
+        <div class="absolute top-4 right-4 text-6xl opacity-20">🚨</div>
+        <div class="absolute bottom-4 left-4 text-6xl opacity-20">💥</div>
+
+        <div class="inline-block bg-red-500 text-white font-mono font-bold px-4 py-1 rounded-full text-sm mb-6 animate-pulse">
+          🚨 SHOK FAKTLAR
+        </div>
+
+        <h2 class="font-orbitron font-black text-3xl sm:text-5xl grad-red mb-6">
+          Sen HDD Ishlatyapsan?<br/>
+          <span class="text-gray-800 dark:text-white">Bu 2000-yillarda Qolganingni Bildiradi!</span>
+        </h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mt-8">
+          <div class="bg-white/10 dark:bg-white/5 rounded-2xl p-6 border border-red-500/20">
+            <div class="text-5xl font-orbitron font-black grad-red mb-2">98%</div>
+            <p class="text-gray-600 dark:text-gray-400 text-sm">Foydalanuvchilar HDD tezligiga shikoyat qiladi</p>
+          </div>
+          <div class="bg-white/10 dark:bg-white/5 rounded-2xl p-6 border border-orange-500/20">
+            <div class="text-5xl font-orbitron font-black text-orange-500 mb-2">3–5</div>
+            <p class="text-gray-600 dark:text-gray-400 text-sm">Yil — HDD ning o'rtacha umri. Undan keyin? Xayr ma'lumotlar!</p>
+          </div>
+          <div class="bg-white/10 dark:bg-white/5 rounded-2xl p-6 border border-yellow-500/20">
+            <div class="text-5xl font-orbitron font-black text-yellow-500 mb-2">58x</div>
+            <p class="text-gray-600 dark:text-gray-400 text-sm">NVMe HDD dan shuncha barobar tezroq. Bu endi musobaqa emas!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== HDD SECTION ========== -->
+  <section class="py-20 px-4 relative" id="hdd">
+    <div class="max-w-6xl mx-auto">
+      <div class="reveal">
+        <div class="flex items-center gap-4 mb-10">
+          <div class="w-16 h-16 bg-red-500/20 rounded-2xl flex items-center justify-center border border-red-500/30">
+            <span class="text-3xl">📀</span>
+          </div>
+          <div>
+            <span class="font-mono text-red-500 text-sm tracking-widest">01 / BIRINCHI AVLOD</span>
+            <h2 class="font-orbitron font-black text-3xl sm:text-5xl grad-red">HDD — Dinozavrlar Davri</h2>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-8 items-center">
+          <!-- Animated HDD visual -->
+          <div class="flex justify-center items-center">
+            <div class="relative w-64 h-64">
+              <!-- Outer casing -->
+              <div class="absolute inset-0 bg-gradient-to-br from-gray-700 to-gray-900 rounded-2xl border-2 border-gray-600 shadow-2xl"></div>
+              <!-- Disk platter -->
+              <div class="absolute inset-8 rounded-full bg-gradient-to-br from-gray-400 via-gray-300 to-gray-500 disk-spin shadow-inner" style="background: conic-gradient(from 0deg, #9ca3af, #6b7280, #d1d5db, #6b7280, #9ca3af, #4b5563, #9ca3af, #6b7280, #d1d5db); "></div>
+              <!-- Disk tracks -->
+              <div class="absolute inset-12 rounded-full border-4 border-gray-600/40"></div>
+              <div class="absolute inset-16 rounded-full border-2 border-gray-600/30"></div>
+              <!-- Center hub -->
+              <div class="absolute inset-0 flex items-center justify-center">
+                <div class="w-10 h-10 bg-gradient-to-br from-gray-500 to-gray-700 rounded-full border-4 border-gray-600 shadow-lg disk-spin-slow"></div>
+              </div>
+              <!-- Read/write arm -->
+              <div class="absolute top-1/2 left-1/2 -translate-y-1/2 origin-left" style="width:40%; height:3px; background: linear-gradient(to right, #374151, #ef4444); transform-origin: left center; animation: arm 4s ease-in-out infinite; border-radius: 2px; margin-left: -5px;">
+              </div>
+              <!-- Labels -->
+              <div class="absolute -bottom-8 left-0 right-0 text-center">
+                <span class="font-mono text-xs text-red-500">READING: 120 MB/s</span>
+              </div>
+            </div>
+          </div>
+          <style>
+            @keyframes arm { 0%,100%{transform:rotate(-30deg)} 50%{transform:rotate(30deg)} }
+          </style>
+
+          <!-- Info -->
+          <div class="space-y-5">
+            <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-5 card-hdd transition-all duration-300">
+              <div class="flex items-start gap-3">
+                <span class="text-2xl mt-1">🧠</span>
+                <div>
+                  <h3 class="font-bold text-gray-900 dark:text-white mb-1">Tarix: 1956-yil, IBM</h3>
+                  <p class="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">Reynold B. Johnson boshchiligida yaratilgan. 70 yil oldin paydo bo'lgan texnologiya — bugun ham ba'zi kompyuterlarda hayot kechiradi! Faqat o'sha paytdagi kabi aylanib, g'ichirlaydi.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-5 card-hdd transition-all duration-300">
+              <div class="flex items-start gap-3">
+                <span class="text-2xl mt-1">⚙️</span>
+                <div>
+                  <h3 class="font-bold text-gray-900 dark:text-white mb-1">Qanday ishlaydi?</h3>
+                  <p class="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">Ichida metall plastinkalar tezda aylanadi — minutiga 5400–7200 marta! O'qish/yozish uchun magnit bosh harakat qiladi. Bu harakat = vaqt ketishi = sekinlik.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <div class="bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800 rounded-xl p-4">
+                <h4 class="text-green-700 dark:text-green-400 font-bold text-sm mb-2">✅ YAXSHI TOMONI</h4>
+                <ul class="text-gray-700 dark:text-gray-300 text-sm space-y-1">
+                  <li>• Ulkan hajm (1–20TB+)</li>
+                  <li>• Juda arzon narx</li>
+                  <li>• Arxiv uchun ideal</li>
+                  <li>• Keng tarqalgan</li>
+                </ul>
+              </div>
+              <div class="bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 rounded-xl p-4">
+                <h4 class="text-red-700 dark:text-red-400 font-bold text-sm mb-2">❌ YOMON TOMONI</h4>
+                <ul class="text-gray-700 dark:text-gray-300 text-sm space-y-1">
+                  <li>• O'ta sekin</li>
+                  <li>• Zarba = ma'lumot yo'q</li>
+                  <li>• Shovqin chiqaradi</li>
+                  <li>• Issiq va og'ir</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="bg-orange-50 dark:bg-orange-950/30 border border-orange-300 dark:border-orange-700 rounded-xl p-4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-bold text-orange-700 dark:text-orange-400 text-sm">⚡ TEZLIK</span>
+                <span class="font-mono text-orange-600 dark:text-orange-300 text-sm">~120 MB/s</span>
+              </div>
+              <div class="bg-gray-200 dark:bg-gray-800 rounded-full h-3 overflow-hidden">
+                <div class="bar-hdd h-3 rounded-full speed-bar" style="--target-width: 8%"></div>
+              </div>
+              <p class="text-xs text-orange-600 dark:text-orange-400 mt-2">⏳ O'rtacha umr: 3–5 yil | 🔥 Yong'in? Omon qolmaydi!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== SSD SECTION ========== -->
+  <section class="py-20 px-4 relative bg-gradient-to-b from-transparent via-blue-50/30 dark:via-blue-950/10 to-transparent" id="ssd">
+    <div class="max-w-6xl mx-auto">
+      <div class="reveal">
+        <div class="flex items-center gap-4 mb-10">
+          <div class="w-16 h-16 bg-blue-500/20 rounded-2xl flex items-center justify-center border border-blue-500/30">
+            <span class="text-3xl">⚡</span>
+          </div>
+          <div>
+            <span class="font-mono text-blue-500 text-sm tracking-widest">02 / IKKINCHI AVLOD</span>
+            <h2 class="font-orbitron font-black text-3xl sm:text-5xl grad-blue">SSD — Tezlik Inqilobi</h2>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-8 items-center">
+          <!-- Info -->
+          <div class="space-y-5 order-2 lg:order-1">
+            <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-5 card-ssd transition-all duration-300">
+              <div class="flex items-start gap-3">
+                <span class="text-2xl mt-1">🧠</span>
+                <div>
+                  <h3 class="font-bold text-gray-900 dark:text-white mb-1">Tarix: 1970–2000-yillar, Samsung & Intel</h3>
+                  <p class="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">Konsepsiya 1970-yillarda paydo bo'ldi, lekin asosiy inqilob Samsung va Intel tomonidan 2000-yillar boshida amalga oshirildi. Harakat yo'q — faqat elektr. Bu hammani o'zgartirdi!</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-5 card-ssd transition-all duration-300">
+              <div class="flex items-start gap-3">
+                <span class="text-2xl mt-1">💡</span>
+                <div>
+                  <h3 class="font-bold text-gray-900 dark:text-white mb-1">Ichida nima bor?</h3>
+                  <p class="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">NAND Flash chiplar. Hech qanday mexanik harakat yo'q. Ma'lumot elektr impulslar orqali o'qiladi va yoziladi — millisekundlarda! Zarba bersa ham? Muammo yo'q!</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <div class="bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800 rounded-xl p-4">
+                <h4 class="text-green-700 dark:text-green-400 font-bold text-sm mb-2">✅ YAXSHI TOMONI</h4>
+                <ul class="text-gray-700 dark:text-gray-300 text-sm space-y-1">
+                  <li>• HDD dan 5–10x tez</li>
+                  <li>• Zarbalarga chidamli</li>
+                  <li>• Ovoz yo'q, issiq kam</li>
+                  <li>• Yengil va engil</li>
+                </ul>
+              </div>
+              <div class="bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 rounded-xl p-4">
+                <h4 class="text-red-700 dark:text-red-400 font-bold text-sm mb-2">❌ YOMON TOMONI</h4>
+                <ul class="text-gray-700 dark:text-gray-300 text-sm space-y-1">
+                  <li>• HDD dan qimmat</li>
+                  <li>• Yozish limiti bor</li>
+                  <li>• Kichikroq hajm</li>
+                  <li>• Narxi yuqoriroq</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="bg-blue-50 dark:bg-blue-950/30 border border-blue-300 dark:border-blue-700 rounded-xl p-4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-bold text-blue-700 dark:text-blue-400 text-sm">⚡ TEZLIK</span>
+                <span class="font-mono text-blue-600 dark:text-blue-300 text-sm">~550 MB/s</span>
+              </div>
+              <div class="bg-gray-200 dark:bg-gray-800 rounded-full h-3 overflow-hidden">
+                <div class="bar-ssd h-3 rounded-full speed-bar" style="--target-width: 40%"></div>
+              </div>
+              <p class="text-xs text-blue-600 dark:text-blue-400 mt-2">⏳ O'rtacha umr: 5–10 yil | 🔥 Yong'in? Ma'lumot qisman saqlanishi mumkin</p>
+            </div>
+          </div>
+
+          <!-- SSD Visual -->
+          <div class="flex justify-center items-center order-1 lg:order-2">
+            <div class="relative">
+              <div class="w-72 h-44 bg-gradient-to-br from-gray-800 to-gray-950 rounded-xl border-2 border-blue-500/30 shadow-2xl relative overflow-hidden" style="box-shadow: 0 0 30px rgba(59,130,246,0.3);">
+                <!-- PCB texture -->
+                <div class="absolute inset-0 opacity-20" style="background-image: repeating-linear-gradient(90deg, rgba(59,130,246,0.1) 0, rgba(59,130,246,0.1) 1px, transparent 1px, transparent 20px), repeating-linear-gradient(0deg, rgba(59,130,246,0.1) 0, rgba(59,130,246,0.1) 1px, transparent 1px, transparent 20px);"></div>
+
+                <!-- NAND Chips -->
+                <div class="absolute top-4 left-6 grid grid-cols-4 gap-2">
+                  <div class="w-8 h-10 bg-gray-700 border border-gray-600 rounded-sm flex items-center justify-center text-xs text-blue-400 font-mono" style="animation: pulseGlow 2s ease-in-out infinite;">NAND</div>
+                  <div class="w-8 h-10 bg-gray-700 border border-gray-600 rounded-sm flex items-center justify-center text-xs text-blue-400 font-mono" style="animation: pulseGlow 2s ease-in-out 0.3s infinite;">NAND</div>
+                  <div class="w-8 h-10 bg-gray-700 border border-gray-600 rounded-sm flex items-center justify-center text-xs text-blue-400 font-mono" style="animation: pulseGlow 2s ease-in-out 0.6s infinite;">NAND</div>
+                  <div class="w-8 h-10 bg-gray-700 border border-gray-600 rounded-sm flex items-center justify-center text-xs text-blue-400 font-mono" style="animation: pulseGlow 2s ease-in-out 0.9s infinite;">NAND</div>
+                </div>
+
+                <!-- Controller chip -->
+                <div class="absolute bottom-5 right-6 w-16 h-12 bg-gray-700 border-2 border-blue-500/50 rounded-sm flex items-center justify-center" style="box-shadow: 0 0 10px rgba(59,130,246,0.4);">
+                  <span class="text-blue-400 font-mono text-xs text-center">CTRL<br/>2.0</span>
+                </div>
+
+                <!-- Connector -->
+                <div class="absolute bottom-0 left-0 right-0 h-3 bg-gradient-to-r from-yellow-600 via-yellow-400 to-yellow-600 opacity-80"></div>
+
+                <!-- LED indicator -->
+                <div class="absolute top-4 right-4 w-3 h-3 bg-blue-400 rounded-full" style="animation: pulseGlow 0.5s ease-in-out infinite; box-shadow: 0 0 8px #60a5fa;"></div>
+
+                <!-- Brand label -->
+                <div class="absolute bottom-6 left-6 text-blue-400 font-orbitron text-xs font-bold">FLASH SSD 2.5"</div>
+              </div>
+              <div class="absolute -bottom-8 left-0 right-0 text-center">
+                <span class="font-mono text-xs text-blue-500">WRITE SPEED: 550 MB/s</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== NVMe SECTION ========== -->
+  <section class="py-20 px-4 relative" id="nvme">
+    <div class="absolute inset-0 bg-gradient-to-r from-purple-600/5 via-pink-600/5 to-purple-600/5"></div>
+    <div class="max-w-6xl mx-auto relative z-10">
+      <div class="reveal">
+        <div class="flex items-center gap-4 mb-10">
+          <div class="w-16 h-16 bg-purple-500/20 rounded-2xl flex items-center justify-center border border-purple-500/30 animate-pulse">
+            <span class="text-3xl">🚀</span>
+          </div>
+          <div>
+            <span class="font-mono text-purple-500 text-sm tracking-widest">03 / UCHINCHI AVLOD — RAKETA</span>
+            <h2 class="font-orbitron font-black text-3xl sm:text-5xl grad-purple">M.2 NVMe — Kelajak Texnologiyasi</h2>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-8 items-center">
+          <!-- NVMe Visual -->
+          <div class="flex justify-center items-center">
+            <div class="relative">
+              <!-- M.2 stick -->
+              <div class="relative" style="width: 220px; height: 48px; background: linear-gradient(135deg, #1e1b4b, #2d2561); border: 2px solid rgba(139,92,246,0.5); border-radius: 8px; box-shadow: 0 0 30px rgba(139,92,246,0.5), 0 0 60px rgba(139,92,246,0.2);">
+                <!-- Chips on M.2 -->
+                <div class="absolute top-2 left-3 grid grid-cols-4 gap-1.5">
+                  <div class="w-7 h-8 rounded-sm" style="background: linear-gradient(135deg, #4c1d95, #6d28d9); border: 1px solid rgba(167,139,250,0.4); box-shadow: 0 0 6px rgba(139,92,246,0.6);"></div>
+                  <div class="w-7 h-8 rounded-sm" style="background: linear-gradient(135deg, #4c1d95, #6d28d9); border: 1px solid rgba(167,139,250,0.4); box-shadow: 0 0 6px rgba(139,92,246,0.6); animation-delay:0.2s;"></div>
+                  <div class="w-7 h-8 rounded-sm" style="background: linear-gradient(135deg, #4c1d95, #6d28d9); border: 1px solid rgba(167,139,250,0.4); box-shadow: 0 0 6px rgba(139,92,246,0.6); animation-delay:0.4s;"></div>
+                  <div class="w-7 h-8 rounded-sm" style="background: linear-gradient(135deg, #4c1d95, #6d28d9); border: 1px solid rgba(167,139,250,0.4); box-shadow: 0 0 6px rgba(139,92,246,0.6); animation-delay:0.6s;"></div>
+                </div>
+                <!-- Controller -->
+                <div class="absolute top-2 right-3 w-10 h-8 rounded-sm flex items-center justify-center text-purple-300 font-mono text-xs" style="background: linear-gradient(135deg, #581c87, #7c3aed); border: 1px solid rgba(167,139,250,0.6); box-shadow: 0 0 10px rgba(139,92,246,0.8);">PCIe</div>
+                <!-- Gold connector -->
+                <div class="absolute bottom-0 left-0 right-10" style="height: 8px; background: repeating-linear-gradient(90deg, #b45309, #fcd34d, #b45309, transparent, #b45309, #fcd34d, #b45309); border-radius: 0 0 0 6px; opacity: 0.9;"></div>
+                <!-- LED pulse -->
+                <div class="absolute -top-1 -right-1 w-3 h-3 bg-purple-400 rounded-full" style="animation: pulseGlow 0.4s ease-in-out infinite; box-shadow: 0 0 8px #a78bfa;"></div>
+              </div>
+
+              <!-- Speed visualization -->
+              <div class="mt-8 space-y-3 w-64">
+                <div class="flex items-center gap-3">
+                  <span class="text-xs font-mono text-red-400 w-10">HDD</span>
+                  <div class="flex-1 bg-gray-200 dark:bg-gray-800 rounded-full h-2 overflow-hidden">
+                    <div class="bar-hdd h-2 rounded-full" style="width: 8%;"></div>
+                  </div>
+                  <span class="text-xs font-mono text-red-400">120</span>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="text-xs font-mono text-blue-400 w-10">SSD</span>
+                  <div class="flex-1 bg-gray-200 dark:bg-gray-800 rounded-full h-2 overflow-hidden">
+                    <div class="bar-ssd h-2 rounded-full" style="width: 40%;"></div>
+                  </div>
+                  <span class="text-xs font-mono text-blue-400">550</span>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="text-xs font-mono text-purple-400 w-10">NVMe</span>
+                  <div class="flex-1 bg-gray-200 dark:bg-gray-800 rounded-full h-2 overflow-hidden">
+                    <div class="bar-nvme h-2 rounded-full" style="width: 100%;"></div>
+                  </div>
+                  <span class="text-xs font-mono text-purple-400">7000</span>
+                </div>
+                <p class="text-xs text-center text-gray-500 font-mono mt-2">MB/s o'qish tezligi</p>
+              </div>
+
+              <div class="absolute -bottom-8 left-0 right-0 text-center">
+                <span class="font-mono text-xs text-purple-500">🚀 7000 MB/s — Raketa tezligi!</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Info -->
+          <div class="space-y-5">
+            <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-5 card-nvme transition-all duration-300">
+              <div class="flex items-start gap-3">
+                <span class="text-2xl mt-1">🧠</span>
+                <div>
+                  <h3 class="font-bold text-gray-900 dark:text-white mb-1">Tarix: 2013-yildan beri, PCIe Inqilobi</h3>
+                  <p class="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">NVMe (Non-Volatile Memory Express) — bu faqat tezlik emas, bu butunlay yangi protokol! SATA cheklashlaridan voz kechib, PCIe to'g'ridan-to'g'ri protsessor bilan gaplashadi. Natija? Fantastik!</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-5 card-nvme transition-all duration-300">
+              <div class="flex items-start gap-3">
+                <span class="text-2xl mt-1">⚡</span>
+                <div>
+                  <h3 class="font-bold text-gray-900 dark:text-white mb-1">PCIe 4.0 & 5.0 — Chegarasiz Tezlik</h3>
+                  <p class="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">PCIe 4.0 → 7000 MB/s. PCIe 5.0 → 12,000+ MB/s! O'yin, video montaj, 3D render, dasturlash — barchasi yangi darajaga chiqadi. Bu endi musobaqa emas, bu boshqa koinot!</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <div class="bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800 rounded-xl p-4">
+                <h4 class="text-green-700 dark:text-green-400 font-bold text-sm mb-2">✅ YAXSHI TOMONI</h4>
+                <ul class="text-gray-700 dark:text-gray-300 text-sm space-y-1">
+                  <li>• HDD dan 58x tez!</li>
+                  <li>• Professional daraja</li>
+                  <li>• Juda kichik o'lcham</li>
+                  <li>• Gaming & montaj ideal</li>
+                </ul>
+              </div>
+              <div class="bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 rounded-xl p-4">
+                <h4 class="text-red-700 dark:text-red-400 font-bold text-sm mb-2">❌ YOMON TOMONI</h4>
+                <ul class="text-gray-700 dark:text-gray-300 text-sm space-y-1">
+                  <li>• Narxi yuqori</li>
+                  <li>• Isishi mumkin</li>
+                  <li>• M.2 slot kerak</li>
+                  <li>• Cooling muhim</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="bg-purple-50 dark:bg-purple-950/30 border border-purple-300 dark:border-purple-700 rounded-xl p-4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-bold text-purple-700 dark:text-purple-400 text-sm">🚀 TEZLIK</span>
+                <span class="font-mono text-purple-600 dark:text-purple-300 text-sm">~7000 MB/s</span>
+              </div>
+              <div class="bg-gray-200 dark:bg-gray-800 rounded-full h-3 overflow-hidden">
+                <div class="bar-nvme h-3 rounded-full speed-bar" style="--target-width: 100%"></div>
+              </div>
+              <p class="text-xs text-purple-600 dark:text-purple-400 mt-2">⏳ O'rtacha umr: 5–10+ yil | 🔥 Professional tanlov!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== COMPARISON TABLE ========== -->
+  <section class="py-20 px-4 bg-gradient-to-b from-transparent to-gray-50 dark:to-gray-900/50">
+    <div class="max-w-5xl mx-auto reveal">
+      <div class="text-center mb-12">
+        <span class="font-mono text-purple-500 text-sm tracking-widest">TAQQOSLASH</span>
+        <h2 class="font-orbitron font-black text-3xl sm:text-5xl text-gray-900 dark:text-white mt-2">
+          Kimni <span class="grad-purple">Tanlash</span> Kerak?
+        </h2>
+      </div>
+
+      <div class="overflow-x-auto rounded-2xl border border-gray-200 dark:border-gray-700 shadow-xl">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="bg-gray-900 dark:bg-gray-800">
+              <th class="text-left p-4 text-gray-300 font-mono">XUSUSIYAT</th>
+              <th class="text-center p-4 text-red-400 font-orbitron">HDD 📀</th>
+              <th class="text-center p-4 text-blue-400 font-orbitron">SSD ⚡</th>
+              <th class="text-center p-4 text-purple-400 font-orbitron">NVMe 🚀</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
+            <tr class="bg-white dark:bg-gray-900">
+              <td class="p-4 font-semibold text-gray-700 dark:text-gray-300">O'qish tezligi</td>
+              <td class="p-4 text-center text-red-500 font-mono">~120 MB/s</td>
+              <td class="p-4 text-center text-blue-500 font-mono">~550 MB/s</td>
+              <td class="p-4 text-center text-purple-500 font-mono font-bold">~7000 MB/s 🔥</td>
+            </tr>
+            <tr class="bg-gray-50 dark:bg-gray-900/50">
+              <td class="p-4 font-semibold text-gray-700 dark:text-gray-300">Yozish tezligi</td>
+              <td class="p-4 text-center text-red-500 font-mono">~100 MB/s</td>
+              <td class="p-4 text-center text-blue-500 font-mono">~500 MB/s</td>
+              <td class="p-4 text-center text-purple-500 font-mono font-bold">~6500 MB/s 🔥</td>
+            </tr>
+            <tr class="bg-white dark:bg-gray-900">
+              <td class="p-4 font-semibold text-gray-700 dark:text-gray-300">Narxi (TB uchun)</td>
+              <td class="p-4 text-center text-green-600 font-mono">💚 $20–40</td>
+              <td class="p-4 text-center text-yellow-600 font-mono">⚡ $60–100</td>
+              <td class="p-4 text-center text-orange-500 font-mono">🔥 $80–150</td>
+            </tr>
+            <tr class="bg-gray-50 dark:bg-gray-900/50">
+              <td class="p-4 font-semibold text-gray-700 dark:text-gray-300">Zarba bardoshi</td>
+              <td class="p-4 text-center text-red-500">❌ Xavfli</td>
+              <td class="p-4 text-center text-green-500">✅ Chidamli</td>
+              <td class="p-4 text-center text-green-500">✅ Chidamli</td>
+            </tr>
+            <tr class="bg-white dark:bg-gray-900">
+              <td class="p-4 font-semibold text-gray-700 dark:text-gray-300">Shovqin</td>
+              <td class="p-4 text-center text-red-500">🔊 G'ichirlaydi</td>
+              <td class="p-4 text-center text-green-500">🔇 Jim</td>
+              <td class="p-4 text-center text-green-500">🔇 Jim</td>
+            </tr>
+            <tr class="bg-gray-50 dark:bg-gray-900/50">
+              <td class="p-4 font-semibold text-gray-700 dark:text-gray-300">O'rtacha umr</td>
+              <td class="p-4 text-center text-red-500 font-mono">3–5 yil</td>
+              <td class="p-4 text-center text-blue-500 font-mono">5–10 yil</td>
+              <td class="p-4 text-center text-purple-500 font-mono font-bold">5–10+ yil</td>
+            </tr>
+            <tr class="bg-white dark:bg-gray-900">
+              <td class="p-4 font-semibold text-gray-700 dark:text-gray-300">Maksimal hajm</td>
+              <td class="p-4 text-center text-green-600 font-mono">💚 20TB+</td>
+              <td class="p-4 text-center text-blue-500 font-mono">4TB</td>
+              <td class="p-4 text-center text-purple-500 font-mono">4TB+</td>
+            </tr>
+            <tr class="bg-gray-50 dark:bg-gray-900/50">
+              <td class="p-4 font-semibold text-gray-700 dark:text-gray-300">Ideal foydalanish</td>
+              <td class="p-4 text-center text-gray-600 dark:text-gray-400 text-xs">Arxiv, zaxira</td>
+              <td class="p-4 text-center text-blue-400 text-xs">Kundalik, ofis</td>
+              <td class="p-4 text-center text-purple-400 font-bold text-xs">Gaming, pro ishlar</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== WHO SHOULD USE WHAT ========== -->
+  <section class="py-20 px-4">
+    <div class="max-w-5xl mx-auto reveal">
+      <div class="text-center mb-12">
+        <span class="font-mono text-yellow-500 text-sm tracking-widest">SEN UCHUN TAVSIYA</span>
+        <h2 class="font-orbitron font-black text-3xl sm:text-5xl text-gray-900 dark:text-white mt-2">
+          <span class="grad-gold">Kim Nimani</span> Ishlatishi Kerak?
+        </h2>
+      </div>
+
+      <div class="grid sm:grid-cols-3 gap-6">
+        <!-- HDD -->
+        <div class="bg-white dark:bg-gray-900 border-2 border-red-200 dark:border-red-900 rounded-2xl p-6 card-hdd transition-all duration-300 hover:-translate-y-2">
+          <div class="text-4xl mb-4">📀</div>
+          <h3 class="font-orbitron font-bold text-xl grad-red mb-3">HDD Uchun</h3>
+          <ul class="space-y-2 text-gray-600 dark:text-gray-400 text-sm">
+            <li class="flex items-center gap-2"><span class="text-red-500">→</span> Katta hajmli fayl saqlash</li>
+            <li class="flex items-center gap-2"><span class="text-red-500">→</span> Video arxiv va backup</li>
+            <li class="flex items-center gap-2"><span class="text-red-500">→</span> NAS (tarmoq xotira)</li>
+            <li class="flex items-center gap-2"><span class="text-red-500">→</span> Kam byudjetli server</li>
+            <li class="flex items-center gap-2"><span class="text-red-500">→</span> Tezlik muhim bo'lmagan joy</li>
+          </ul>
+          <div class="mt-4 pt-4 border-t border-red-100 dark:border-red-900">
+            <span class="text-xs font-mono text-red-500">⚠️ Asosiy disk sifatida TAVSIYA ETILMAYDI</span>
+          </div>
+        </div>
+
+        <!-- SSD -->
+        <div class="bg-white dark:bg-gray-900 border-2 border-blue-200 dark:border-blue-900 rounded-2xl p-6 card-ssd transition-all duration-300 hover:-translate-y-2">
+          <div class="text-4xl mb-4">⚡</div>
+          <h3 class="font-orbitron font-bold text-xl grad-blue mb-3">SSD Uchun</h3>
+          <ul class="space-y-2 text-gray-600 dark:text-gray-400 text-sm">
+            <li class="flex items-center gap-2"><span class="text-blue-500">→</span> Umumiy foydalanuvchi</li>
+            <li class="flex items-center gap-2"><span class="text-blue-500">→</span> Ofis va ta'lim</li>
+            <li class="flex items-center gap-2"><span class="text-blue-500">→</span> O'rta darajali gaming</li>
+            <li class="flex items-center gap-2"><span class="text-blue-500">→</span> Noutbuk yangilash</li>
+            <li class="flex items-center gap-2"><span class="text-blue-500">→</span> HDD dan upgrade</li>
+          </ul>
+          <div class="mt-4 pt-4 border-t border-blue-100 dark:border-blue-900">
+            <span class="text-xs font-mono text-blue-500">✅ Eng yaxshi narx/sifat nisbati</span>
+          </div>
+        </div>
+
+        <!-- NVMe -->
+        <div class="bg-white dark:bg-gray-900 border-2 border-purple-200 dark:border-purple-900 rounded-2xl p-6 card-nvme transition-all duration-300 hover:-translate-y-2 relative overflow-hidden">
+          <div class="absolute top-3 right-3 bg-purple-600 text-white text-xs font-mono px-2 py-1 rounded-full animate-pulse">🏆 BEST</div>
+          <div class="text-4xl mb-4">🚀</div>
+          <h3 class="font-orbitron font-bold text-xl grad-purple mb-3">NVMe Uchun</h3>
+          <ul class="space-y-2 text-gray-600 dark:text-gray-400 text-sm">
+            <li class="flex items-center gap-2"><span class="text-purple-500">→</span> Pro gamers & streaming</li>
+            <li class="flex items-center gap-2"><span class="text-purple-500">→</span> Video montaj (4K/8K)</li>
+            <li class="flex items-center gap-2"><span class="text-purple-500">→</span> Dasturchi & dev tools</li>
+            <li class="flex items-center gap-2"><span class="text-purple-500">→</span> 3D render & dizayn</li>
+            <li class="flex items-center gap-2"><span class="text-purple-500">→</span> Maksimal unumdorlik</li>
+          </ul>
+          <div class="mt-4 pt-4 border-t border-purple-100 dark:border-purple-900">
+            <span class="text-xs font-mono text-purple-500">🔥 Haqiqiy pro tanlov — har doim!</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== FIRE FACTS ========== -->
+  <section class="py-20 px-4 bg-gradient-to-b from-gray-50 dark:from-gray-900/50 to-transparent">
+    <div class="max-w-5xl mx-auto reveal">
+      <div class="text-center mb-12">
+        <span class="font-mono text-orange-500 text-sm tracking-widest"><span class="fire-emoji">🔥</span> YONG'IN TESTI</span>
+        <h2 class="font-orbitron font-black text-3xl sm:text-4xl text-gray-900 dark:text-white mt-2">
+          Favqulodda Holatlarda Kim Yutadi?
+        </h2>
+        <p class="text-gray-600 dark:text-gray-400 mt-3 max-w-2xl mx-auto">Yong'in, suv toshqini yoki kuchli zarba — qaysi xotira tirik qoladi? Bu savol ba'zida millionlar ma'lumotiga teng.</p>
+      </div>
+
+      <div class="grid sm:grid-cols-3 gap-6 mb-12">
+        <div class="bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 rounded-2xl p-6 text-center">
+          <div class="text-5xl mb-4">🔥</div>
+          <h3 class="font-bold text-red-700 dark:text-red-400 mb-2">Yong'in</h3>
+          <p class="text-sm text-gray-600 dark:text-gray-400">HDD: ❌ Plastinkalar eriydi<br/>SSD: ⚠️ Qisman saqlanadi<br/>NVMe: ⚠️ Qisman saqlanadi</p>
+        </div>
+        <div class="bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-2xl p-6 text-center">
+          <div class="text-5xl mb-4">💥</div>
+          <h3 class="font-bold text-blue-700 dark:text-blue-400 mb-2">Zarba (Yiqilish)</h3>
+          <p class="text-sm text-gray-600 dark:text-gray-400">HDD: ❌ Disk buziladi<br/>SSD: ✅ Omon qoladi<br/>NVMe: ✅ Omon qoladi</p>
+        </div>
+        <div class="bg-purple-50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 rounded-2xl p-6 text-center">
+          <div class="text-5xl mb-4">💧</div>
+          <h3 class="font-bold text-purple-700 dark:text-purple-400 mb-2">Namlik/Suv</h3>
+          <p class="text-sm text-gray-600 dark:text-gray-400">HDD: ❌ O'lik<br/>SSD: ⚠️ Quritilsa mumkin<br/>NVMe: ⚠️ Quritilsa mumkin</p>
+        </div>
+      </div>
+
+      <!-- Pro tip -->
+      <div class="bg-gradient-to-r from-yellow-50 to-orange-50 dark:from-yellow-950/30 dark:to-orange-950/30 border-2 border-yellow-300 dark:border-yellow-700 rounded-2xl p-6 text-center">
+        <span class="text-3xl">💡</span>
+        <h3 class="font-bold text-yellow-800 dark:text-yellow-300 text-xl mt-2 mb-2">PRO MASLAHAT: 3-2-1 Qoidasi</h3>
+        <p class="text-gray-700 dark:text-gray-300">Muhim ma'lumotingizning <strong>3 nusxasini</strong> saqla — <strong>2 turli</strong> joyda (masalan, SSD + bulut) — <strong>1 nusxasi</strong> offline bo'lsin. Shundagina hech narsadan qo'rqmaysan!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== UPGRADE CALL TO ACTION ========== -->
+  <section class="py-20 px-4">
+    <div class="max-w-4xl mx-auto reveal">
+      <div class="relative bg-gradient-to-br from-gray-900 via-purple-950 to-gray-900 rounded-3xl overflow-hidden border border-purple-500/30 p-8 sm:p-14 text-center" style="box-shadow: 0 0 80px rgba(139,92,246,0.3);">
+
+        <!-- Animated background -->
+        <div class="absolute inset-0 opacity-20" style="background: radial-gradient(ellipse at 20% 50%, rgba(139,92,246,0.5) 0%, transparent 50%), radial-gradient(ellipse at 80% 20%, rgba(236,72,153,0.4) 0%, transparent 50%);"></div>
+
+        <!-- Grid pattern -->
+        <div class="absolute inset-0 opacity-10" style="background-image: linear-gradient(rgba(139,92,246,0.4) 1px, transparent 1px), linear-gradient(90deg, rgba(139,92,246,0.4) 1px, transparent 1px); background-size: 30px 30px;"></div>
+
+        <div class="relative z-10">
+          <div class="inline-block bg-yellow-500 text-black font-orbitron font-black px-6 py-2 rounded-full text-sm mb-6 animate-bounce">
+            ⚡ HAQIQAT VAQTI KELDI
+          </div>
+
+          <h2 class="font-orbitron font-black text-3xl sm:text-6xl text-white mb-6 leading-tight">
+            1 DONA <span class="grad-purple">UPGRADE</span><br/>
+            BUTUN TIZIMNI<br/>
+            <span class="grad-gold">O'ZGARTIRADI!</span>
+          </h2>
+
+          <p class="text-gray-300 text-lg sm:text-xl mb-8 max-w-2xl mx-auto leading-relaxed">
+            Kompyuteryng kuchsiz emas — sen faqat noto'g'ri xotira ishlatyapsan. HDD'dan NVMe ga o'tish — bu yangi kompyuter sotib olishga teng. Lekin 10 barobar arzon!
+          </p>
+
+          <!-- Stats -->
+          <div class="grid grid-cols-3 gap-4 mb-10">
+            <div class="bg-white/10 rounded-xl p-4">
+              <div class="font-orbitron font-black text-3xl text-green-400">10x</div>
+              <div class="text-gray-400 text-sm">Boot vaqti tezroq</div>
+            </div>
+            <div class="bg-white/10 rounded-xl p-4">
+              <div class="font-orbitron font-black text-3xl text-blue-400">58x</div>
+              <div class="text-gray-400 text-sm">Ma'lumot uzatish</div>
+            </div>
+            <div class="bg-white/10 rounded-xl p-4">
+              <div class="font-orbitron font-black text-3xl text-purple-400">∞</div>
+              <div class="text-gray-400 text-sm">Samaradorlik oshishi</div>
+            </div>
+          </div>
+
+          <!-- Final verdict -->
+          <div class="bg-black/40 border border-purple-500/40 rounded-2xl p-6 font-mono text-left max-w-lg mx-auto mb-8">
+            <p class="text-purple-400 text-sm">// XULOSA:</p>
+            <p class="text-white mt-2">HDD → <span class="text-red-400">faqat saqlash uchun</span></p>
+            <p class="text-white">SSD → <span class="text-blue-400">kundalik tezlik uchun</span></p>
+            <p class="text-white">M.2 NVMe → <span class="text-purple-400 font-bold">maksimal natija 🚀</span></p>
+            <p class="text-yellow-400 mt-3">⚡ Hoziroq upgrade qil — kechiktirma!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== FOOTER / CONTACT ========== -->
+  <footer class="py-16 px-4 border-t border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-950">
+    <div class="max-w-5xl mx-auto">
+      <div class="text-center mb-12">
+        <h2 class="font-orbitron font-black text-3xl sm:text-4xl text-gray-900 dark:text-white mb-4">
+          Biz Bilan <span class="grad-purple">Bog'laning!</span>
+        </h2>
+        <p class="text-gray-600 dark:text-gray-400 max-w-xl mx-auto">Tech dunyosi haqida eng qiziqarli ma'lumotlar, darsliklar va yangiliklar uchun bizni kuzating!</p>
+      </div>
+
+      <div class="grid sm:grid-cols-3 gap-6 mb-12">
+        <!-- Telegram Channel -->
+        <a href="https://t.me/codingorchestra" target="_blank" class="group bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 text-center hover:border-blue-500 hover:shadow-xl hover:shadow-blue-500/10 transition-all duration-300 hover:-translate-y-1">
+          <div class="w-16 h-16 bg-blue-500/10 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:bg-blue-500/20 transition-colors">
+            <svg class="w-8 h-8 text-blue-500" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12l-6.869 4.326-2.96-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.829.941z"/></svg>
+          </div>
+          <h3 class="font-bold text-gray-900 dark:text-white mb-1">Telegram Kanal</h3>
+          <p class="text-blue-500 font-mono text-sm">@codingorchestra</p>
+          <p class="text-gray-500 text-xs mt-2">Eng yangi darsliklar va tech yangiliklar</p>
+        </a>
+
+        <!-- Instagram -->
+        <a href="https://instagram.com/codingorchestra" target="_blank" class="group bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 text-center hover:border-pink-500 hover:shadow-xl hover:shadow-pink-500/10 transition-all duration-300 hover:-translate-y-1">
+          <div class="w-16 h-16 bg-pink-500/10 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:bg-pink-500/20 transition-colors">
+            <svg class="w-8 h-8 text-pink-500" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+          </div>
+          <h3 class="font-bold text-gray-900 dark:text-white mb-1">Instagram</h3>
+          <p class="text-pink-500 font-mono text-sm">codingorchestra</p>
+          <p class="text-gray-500 text-xs mt-2">Vizual content va kulgili tech postlar</p>
+        </a>
+
+        <!-- Telegram DM -->
+        <a href="https://t.me/codingorchestradirector" target="_blank" class="group bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 text-center hover:border-purple-500 hover:shadow-xl hover:shadow-purple-500/10 transition-all duration-300 hover:-translate-y-1">
+          <div class="w-16 h-16 bg-purple-500/10 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:bg-purple-500/20 transition-colors">
+            <svg class="w-8 h-8 text-purple-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+          </div>
+          <h3 class="font-bold text-gray-900 dark:text-white mb-1">Murojaat uchun</h3>
+          <p class="text-purple-500 font-mono text-sm">@codingorchestradirector</p>
+          <p class="text-gray-500 text-xs mt-2">Hamkorlik, savol va takliflar uchun</p>
+        </a>
+      </div>
+
+      <!-- Bottom bar -->
+      <div class="border-t border-gray-200 dark:border-gray-800 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-2">
+          <span class="font-orbitron font-black text-xl grad-purple">CODING</span>
+          <span class="font-orbitron font-black text-xl text-gray-800 dark:text-white">ORCHESTRA</span>
+        </div>
+        <p class="text-gray-500 text-sm font-mono text-center">Made with <span class="text-red-500">❤️</span> for O'zbekiston tech community</p>
+        <div class="flex items-center gap-4">
+          <a href="https://t.me/codingorchestra" target="_blank" class="text-blue-500 hover:text-blue-400 transition-colors">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12l-6.869 4.326-2.96-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.829.941z"/></svg>
+          </a>
+          <a href="https://instagram.com/codingorchestra" target="_blank" class="text-pink-500 hover:text-pink-400 transition-colors">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Theme toggle
+    function toggleTheme() {
+      const html = document.documentElement;
+      html.classList.toggle('dark');
+      const isDark = html.classList.contains('dark');
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+      updateThemeIcon(isDark);
+    }
+
+    function updateThemeIcon(isDark) {
+      const sun = document.querySelector('.sun-icon');
+      const moon = document.querySelector('.moon-icon');
+      if (isDark) {
+        sun.classList.add('hidden');
+        moon.classList.remove('hidden');
+      } else {
+        sun.classList.remove('hidden');
+        moon.classList.add('hidden');
+      }
+    }
+
+    // Init theme
+    const savedTheme = localStorage.getItem('theme');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const isDark = savedTheme === 'dark' || (!savedTheme && prefersDark);
+    if (isDark) {
+      document.documentElement.classList.add('dark');
+      updateThemeIcon(true);
+    }
+
+    // Scroll reveal
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          // Animate speed bars
+          const bars = entry.target.querySelectorAll('.speed-bar');
+          bars.forEach(bar => setTimeout(() => bar.classList.add('animated'), 300));
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // Particles
+    function createParticles() {
+      const container = document.getElementById('particles');
+      for (let i = 0; i < 40; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.style.cssText = `
+          left: ${Math.random() * 100}%;
+          top: ${Math.random() * 100}%;
+          background: ${['#8b5cf6','#3b82f6','#ef4444','#06b6d4'][Math.floor(Math.random()*4)]};
+          width: ${Math.random() * 3 + 1}px;
+          height: ${Math.random() * 3 + 1}px;
+          opacity: ${Math.random() * 0.5 + 0.1};
+          animation: float ${Math.random() * 6 + 4}s ease-in-out ${Math.random() * 4}s infinite;
+        `;
+        container.appendChild(p);
+      }
+    }
+    createParticles();
+
+    // Smooth scroll for internal links
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        e.preventDefault();
+        document.querySelector(a.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+  </script>
+</body>
+</html>
